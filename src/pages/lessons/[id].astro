@@ -1,0 +1,11 @@
+---
+import LessonPlayer from '../../components/LessonPlayer.astro';
+import { lessons } from '../../content/lessons';
+
+export const getStaticPaths = () =>
+  lessons.map((lesson) => ({ params: { id: lesson.id }, props: { lesson } }));
+
+const { lesson } = Astro.props;
+---
+
+<LessonPlayer locale="en" lesson={lesson} />

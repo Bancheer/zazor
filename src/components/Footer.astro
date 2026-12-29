@@ -1,99 +1,72 @@
 ---
-import Logo from './Logo.astro';
-import { disclaimer, legalLinks, navigation, site } from '../data/site';
+import Wordmark from './Wordmark.astro';
+import { dictionaries, homePath, lessonPath } from '../content';
+import type { Locale } from '../content/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { footer, hero } = dictionaries[locale];
 ---
 
-<footer class="footer">
-  <div class="container">
-    <p class="footer__disclaimer">{disclaimer}</p>
-
-    <div class="footer__main">
-      <div>
-        <a class="footer__link" href={`mailto:${site.email}`}>{site.email}</a>
-        <a class="footer__link" href="#question">Связаться с поддержкой</a>
-      </div>
-      <nav class="footer__nav" aria-label="Навигация в подвале">
-        {
-          navigation.map(({ label, href }) => (
-            <a class="footer__link" href={href}>
-              {label}
-            </a>
-          ))
-        }
-      </nav>
-      <nav aria-label="Документы">
-        {
-          legalLinks.map(({ label, href }) => (
-            <a class="footer__link" href={href}>
-              {label}
-            </a>
-          ))
-        }
-      </nav>
-    </div>
-
-    <a class="footer__logo" href="#top" aria-label="mirkiyana — к началу страницы"><Logo /></a>
-
-    <p class="footer__copyright muted">
-      © 2026 MIR KIYANA s. r. o. <span lang="sk">Všetky práva vyhradené.</span> / Все права защищены.
-    </p>
+<footer>
+  <div class="invitation">
+    <h2>{footer.invitation}</h2>
+    <a class="button" href={lessonPath(locale, 'message')}>{hero.action}</a>
+  </div>
+  <a class="mark" href={homePath(locale)} aria-label="Zazor"><Wordmark /></a>
+  <div class="notes">
+    <p>{footer.care}</p>
+    <p>{footer.note}</p>
   </div>
 </footer>
 
 <style>
-  .footer {
-    padding-block: clamp(2.5rem, 5vw, 4rem) 2rem;
+  footer {
+    padding: var(--space) var(--edge) 2rem;
+    overflow: hidden;
   }
 
-  .footer__disclaimer {
-    max-width: 90ch;
-    padding-bottom: 2.5rem;
-  }
-
-  .footer__main {
+  .invitation {
     display: grid;
-    grid-template-columns: 1.2fr 1fr 1.4fr;
-    gap: 2rem;
-    padding-block: 2.5rem;
-    border-top: 1px solid var(--color-border);
+    gap: 2.5rem;
+    justify-items: start;
   }
 
-  .footer__nav {
-    columns: 2;
+  .invitation h2 {
+    max-width: 7em;
   }
 
-  .footer__logo {
-    display: block;
-    margin-block: clamp(1rem, 3vw, 2.5rem) 2rem;
-  }
-
-  .footer__logo :global(svg) {
-    width: 100%;
-    height: auto;
-  }
-
-  .footer__link {
-    display: block;
+  .mark {
+    display: flex;
     width: fit-content;
-    padding-block: 0.5rem;
-    font-size: var(--text-small);
+    margin: clamp(4rem, 8vw, 8rem) 0 clamp(2rem, 4vw, 4rem) 2vw;
+    color: var(--ember);
+    font-size: 46vw;
     text-decoration: none;
-    break-inside: avoid;
   }
 
-  .footer__link:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+  .mark :global(.wordmark) {
+    line-height: 0.6;
   }
 
-  .footer__copyright {
-    font-size: var(--text-small);
+  .notes {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem clamp(2rem, 6vw, 6rem);
+    font-size: 1rem;
   }
 
-  @media (max-width: 899px) {
-    .footer__main {
-      grid-template-columns: minmax(0, 1fr);
+  .notes p {
+    max-width: 36em;
+  }
+
+  @media (max-width: 699px) {
+    .notes {
+      grid-template-columns: 1fr;
     }
   }
 </style>

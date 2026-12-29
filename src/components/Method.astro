@@ -1,0 +1,87 @@
+---
+import { dictionaries } from '../content';
+import type { Locale } from '../content/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { method } = dictionaries[Astro.props.locale];
+---
+
+<section aria-labelledby="method-title">
+  <h2 id="method-title">{method.title}</h2>
+  <ol>
+    {
+      method.steps.map(({ title, text }, index) => (
+        <li style={`--width: ${index}`}>
+          <h3>{title}</h3>
+          <span class="bar" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  section {
+    padding: var(--space) var(--edge);
+  }
+
+  h2 {
+    max-width: 8em;
+  }
+
+  ol {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    margin-top: clamp(3rem, 7vw, 7rem);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 1rem clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+  }
+
+  h3 {
+    font-size: clamp(3rem, 6vw, 7rem);
+  }
+
+  .bar {
+    display: flex;
+    gap: calc(6px + var(--width) * 22%);
+    height: clamp(3.5rem, 6vw, 6.5rem);
+  }
+
+  .bar span {
+    flex: 1;
+    background: var(--ember);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 1.25rem) 100%, 0 100%);
+  }
+
+  .bar span + span {
+    margin-left: -1.25rem;
+    background: var(--lilac);
+    clip-path: polygon(1.25rem 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  p {
+    max-width: 22em;
+  }
+
+  @media (max-width: 899px) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    h3 {
+      font-size: 4rem;
+    }
+  }
+</style>

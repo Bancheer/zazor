@@ -1,0 +1,53 @@
+---
+import { dictionaries } from '../content';
+import type { Locale } from '../content/types';
+
+interface Props {
+  locale: Locale;
+  alternates: Record<Locale, string>;
+}
+
+const { locale, alternates } = Astro.props;
+const languages = [
+  { code: 'en', short: 'EN', name: 'English' },
+  { code: 'ru', short: 'RU', name: 'Русский' },
+] as const;
+---
+
+<nav aria-label={dictionaries[locale].nav.language}>
+  {
+    languages.map(({ code, short, name }) => (
+      <a
+        href={alternates[code]}
+        hreflang={code}
+        lang={code}
+        aria-label={name}
+        aria-current={code === locale ? 'true' : undefined}
+      >
+        {short}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  nav {
+    display: flex;
+  }
+
+  a {
+    display: grid;
+    min-width: 44px;
+    min-height: 44px;
+    font-weight: 500;
+    text-decoration: none;
+    place-items: center;
+  }
+
+  a[aria-current] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+</style>

@@ -1,0 +1,246 @@
+---
+import { dictionaries, lessonPath } from '../content';
+import { lessons } from '../content/lessons';
+import type { Locale } from '../content/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { lessons: copy, lessonCopy } = dictionaries[locale];
+---
+
+<section id="lessons" aria-labelledby="lessons-title">
+  <div class="intro">
+    <h2 id="lessons-title">{copy.title}</h2>
+    <p class="lead">{copy.text}</p>
+  </div>
+
+  <ul class="strips" data-strips>
+    {
+      lessons.map(({ id, minutes, color, ink }, index) => (
+        <li
+          class:list={['strip', { 'is-open': index === 0 }]}
+          style={`--color: ${color}; --ink: ${ink}`}
+        >
+          <a href={lessonPath(locale, id)}>
+            <h3>{lessonCopy[id].title}</h3>
+            <span class="details">
+              <span class="hook">{lessonCopy[id].hook}</span>
+              <span class="meta">
+                <span class="start">{copy.start}</span>
+                <span>{copy.duration(minutes)}</span>
+              </span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  const strips = [...document.querySelectorAll<HTMLElement>('[data-strips] > li')];
+  const wide = window.matchMedia('(min-width: 1000px)');
+
+  const open = (selected: HTMLElement) => {
+    strips.forEach((strip) => strip.classList.toggle('is-open', strip === selected));
+  };
+
+  strips.forEach((strip) => {
+    let timer = 0;
+    strip.addEventListener('pointerenter', ({ pointerType }) => {
+      if (pointerType === 'mouse') timer = window.setTimeout(() => open(strip), 70);
+    });
+    strip.addEventListener('pointerleave', () => window.clearTimeout(timer));
+    strip.addEventListener('focusin', () => {
+      if (strip.querySelector(':focus-visible')) open(strip);
+    });
+    strip.addEventListener('click', (event) => {
+      const isTouch = (event as PointerEvent).pointerType === 'touch';
+      if (isTouch && wide.matches && !strip.classList.contains('is-open')) {
+        event.preventDefault();
+        open(strip);
+      }
+    });
+  });
+</script>
+
+<style>
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 4rem;
+    align-items: end;
+    justify-content: space-between;
+    padding: 0 var(--edge) clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .intro h2 {
+    max-width: 6.5em;
+  }
+
+  .intro .lead {
+    max-width: 18em;
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  h3 {
+    font-size: clamp(3.25rem, 5.4vw, 6.5rem);
+  }
+
+  .details {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .hook {
+    max-width: 22em;
+    font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+  }
+
+  .start {
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  @media (min-width: 1000px) {
+    .strips {
+      --lean: 4.5rem;
+      display: flex;
+      height: min(74vh, 720px);
+      min-height: 560px;
+      overflow: hidden;
+    }
+
+    .strip {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      margin-right: calc(var(--lean) / -1 + 10px);
+      background: var(--color);
+      clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+      transition: flex-grow 520ms var(--ease);
+    }
+
+    .strip:first-child {
+      clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+    }
+
+    .strip:last-child {
+      margin-right: 0;
+      clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .strip.is-open {
+      flex-grow: 5.4;
+    }
+
+    .strip:focus-within a {
+      outline: 0;
+      text-decoration: none;
+    }
+
+    .strip:has(:focus-visible) h3 {
+      text-decoration: underline;
+      text-decoration-thickness: 4px;
+    }
+
+    a {
+      position: relative;
+    }
+
+    h3 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      font-size: clamp(2.5rem, 3.5vw, 4rem);
+      line-height: 0.9;
+      white-space: nowrap;
+      transform: translate(-50%, -50%) rotate(186deg);
+      writing-mode: vertical-rl;
+    }
+
+    .is-open h3 {
+      position: static;
+      max-width: 5.4em;
+      margin: 2.25rem 0 0 calc(var(--lean) + 1.5rem);
+      font-size: clamp(4.5rem, 7.6vw, 9.5rem);
+      line-height: 0.84;
+      white-space: normal;
+      transform: none;
+      writing-mode: horizontal-tb;
+      animation: appear 420ms 120ms ease-out both;
+    }
+
+    .details {
+      display: none;
+    }
+
+    .is-open .details {
+      display: grid;
+      width: 26rem;
+      margin: auto 0 2.25rem 2.5rem;
+      animation: appear 420ms 220ms ease-out both;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .strip.is-open:first-child h3,
+    .strip.is-open:first-child .details {
+      margin-left: var(--edge);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 999px) {
+    .strips {
+      display: grid;
+    }
+
+    .strip {
+      --lean: 6vw;
+      margin-top: calc(var(--lean) / -1 + 8px);
+      background: var(--color);
+      clip-path: polygon(0 var(--lean), 100% 0, 100% calc(100% - var(--lean)), 0 100%);
+    }
+
+    a {
+      gap: 1.25rem;
+      padding: calc(var(--lean) + 2rem) var(--edge) calc(var(--lean) + 1.75rem);
+    }
+
+    a:focus-visible {
+      outline-offset: -12px;
+    }
+
+    h3 {
+      font-size: clamp(3.5rem, 15vw, 7rem);
+    }
+  }
+</style>

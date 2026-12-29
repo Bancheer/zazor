@@ -1,6 +1,6 @@
-# MIR KIYANA Home Page
+# Zazor
 
-Static home page of the MIR KIYANA institute, built with Astro.
+Six short lessons about the second between what happens and what you do. Static bilingual site built with Astro.
 
 ## Requirements
 
@@ -16,18 +16,25 @@ Node.js 22.23.4 or newer.
 | `npm run build` | Build the static site into `dist/` |
 | `npm run preview` | Serve the production build locally |
 
+## Routes
+
+- `/` and `/ru/`: home page in English and Russian
+- `/lessons/<id>/` and `/ru/lessons/<id>/`: lesson player
+
 ## Structure
 
-- `src/data/` – editable content: links, directions, events, team, reviews, communities, FAQ
-- `src/components/` – page sections with scoped styles
-- `src/styles/` – design tokens and global styles
-- `src/scripts/` – event status, date formatting and contact form logic
-- `src/assets/images/` – source photos, optimised at build time
-- `public/video/` – hero video for desktop and mobile
+- `src/content/en.ts`, `src/content/ru.ts`: all copy, including lesson steps
+- `src/content/lessons.ts`: lesson order, colours, duration and sources
+- `src/components/`: page sections and the lesson player, with scoped styles
+- `src/scripts/lesson.ts`: lesson navigation, timers and plan copying
+- `src/styles/global.css`: palette, typography and shared styles
 
-## Content notes
+## Adding a lesson
 
-- Event dates are `YYYY-MM-DD` in the `Europe/Bratislava` time zone. Upcoming, running and past states are recalculated in the browser.
-- `links.trustpilot` and `links.community` are `null` until confirmed URLs are available. Setting them enables the related links.
-- FAQ items with `answer: null` lead to the contact form with the question prefilled.
-- `links.iskavi` points to the current `/ru/` page. Update it before this page is published at that address.
+1. Add its id to `LessonId` in `src/content/types.ts`.
+2. Add an entry to `src/content/lessons.ts`.
+3. Add the copy to `en.ts` and `ru.ts`. Type checking reports anything missing.
+
+## Licences
+
+Sofia Sans and Sofia Sans Extra Condensed are distributed under the SIL Open Font License 1.1. All graphics are drawn in CSS.

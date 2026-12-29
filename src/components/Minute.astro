@@ -1,0 +1,210 @@
+---
+import { dictionaries } from '../content';
+import type { Locale } from '../content/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { minute } = dictionaries[Astro.props.locale];
+---
+
+<section
+  id="minute"
+  aria-labelledby="minute-title"
+  data-minute
+  data-inhale={minute.inhale}
+  data-exhale={minute.exhale}
+  data-done={minute.done}
+  data-start={minute.start}
+  data-stop={minute.stop}
+  data-again={minute.again}
+>
+  <div class="plane plane--a"></div>
+  <div class="plane plane--b"></div>
+
+  <div class="copy">
+    <h2 id="minute-title">{minute.title}</h2>
+    <p class="lead">{minute.text}</p>
+  </div>
+
+  <div class="cue" aria-hidden="true">
+    <span class="display" data-cue></span>
+    <span data-left></span>
+  </div>
+
+  <div class="controls">
+    <button class="button" type="button" data-toggle>{minute.start}</button>
+    <p>{minute.caution}</p>
+  </div>
+  <p class="visually-hidden" role="status" data-status></p>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-minute]');
+  const cue = root?.querySelector<HTMLElement>('[data-cue]');
+  const left = root?.querySelector<HTMLElement>('[data-left]');
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-toggle]');
+  const status = root?.querySelector<HTMLElement>('[data-status]');
+
+  if (root && cue && left && toggle && status) {
+    const INHALE = 4;
+    const EXHALE = 6;
+    const TOTAL = 60;
+    const { inhale, exhale, done, start, stop, again } = root.dataset;
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+
+    const setBreath = (value: number) => root.style.setProperty('--breath', value.toFixed(4));
+    const smooth = (x: number) => (1 - Math.cos(Math.PI * x)) / 2;
+
+    const end = (isComplete: boolean) => {
+      window.clearTimeout(frame);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      root.classList.remove('is-running');
+      toggle.textContent = (isComplete ? again : start) ?? '';
+      cue.textContent = '';
+      left.textContent = '';
+      status.textContent = isComplete ? (done ?? '') : '';
+      setBreath(0.3);
+    };
+
+    const begin = () => {
+      const startedAt = performance.now();
+      root.classList.add('is-running');
+      toggle.textContent = stop ?? '';
+      status.textContent = '';
+
+      const tick = (now: number) => {
+        const elapsed = Math.max((now - startedAt) / 1000, 0);
+        if (elapsed >= TOTAL) {
+          end(true);
+          return;
+        }
+        const position = elapsed % (INHALE + EXHALE);
+        const isInhale = position < INHALE;
+        const progress = isInhale ? position / INHALE : (position - INHALE) / EXHALE;
+        const label = isInhale ? inhale : exhale;
+        const seconds = String(Math.ceil(TOTAL - elapsed));
+
+        if (cue.textContent !== label) cue.textContent = label ?? '';
+        if (left.textContent !== seconds) left.textContent = seconds;
+        if (!isReduced.matches) setBreath(isInhale ? smooth(progress) : 1 - smooth(progress));
+        frame = requestAnimationFrame(tick);
+      };
+
+      frame = requestAnimationFrame(tick);
+    };
+
+    toggle.addEventListener('click', () => {
+      if (frame) end(false);
+      else begin();
+    });
+  }
+</script>
+
+<style>
+  section {
+    --breath: 0.3;
+    --half: calc(4vw + var(--breath) * 27vw);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: max(100svh, 640px);
+    margin-top: var(--space);
+    padding: clamp(2rem, 4vw, 3.5rem) var(--edge);
+    background: var(--white);
+    overflow: hidden;
+  }
+
+  .plane {
+    position: absolute;
+    inset: 0;
+  }
+
+  .plane--a {
+    background: var(--mint);
+    clip-path: polygon(0 0, calc(50% - var(--half) + 5vw) 0, calc(50% - var(--half) - 5vw) 100%, 0 100%);
+  }
+
+  .plane--b {
+    background: var(--lemon);
+    clip-path: polygon(calc(50% + var(--half) + 5vw) 0, 100% 0, 100% 100%, calc(50% + var(--half) - 5vw) 100%);
+  }
+
+  section:not(.is-running) .plane {
+    transition: clip-path 700ms var(--ease);
+  }
+
+  .copy,
+  .controls {
+    position: relative;
+  }
+
+  .copy {
+    display: grid;
+    gap: 1.5rem;
+    transition: opacity 400ms ease;
+  }
+
+  .copy h2 {
+    max-width: 5em;
+  }
+
+  .copy .lead {
+    max-width: 15em;
+  }
+
+  .is-running .copy {
+    opacity: 0;
+  }
+
+  .cue {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .cue .display {
+    font-size: clamp(5rem, 13vw, 15rem);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .controls p {
+    max-width: 21em;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 899px) {
+    section {
+      --half: calc(4svh + var(--breath) * 24svh);
+    }
+
+    .plane--a {
+      clip-path: polygon(0 0, 100% 0, 100% calc(50% - var(--half) - 4vw), 0 calc(50% - var(--half) + 4vw));
+    }
+
+    .plane--b {
+      clip-path: polygon(0 calc(50% + var(--half) + 4vw), 100% calc(50% + var(--half) - 4vw), 100% 100%, 0 100%);
+    }
+
+    .controls {
+      justify-content: flex-start;
+    }
+  }
+</style>

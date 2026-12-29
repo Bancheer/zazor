@@ -1,31 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Community from '../components/Community.astro';
-import ContactForm from '../components/ContactForm.astro';
-import Directions from '../components/Directions.astro';
-import Faq from '../components/Faq.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import Learning from '../components/Learning.astro';
-import Reviews from '../components/Reviews.astro';
-import Schedule from '../components/Schedule.astro';
-import Team from '../components/Team.astro';
-import { site } from '../data/site';
+import Home from '../components/Home.astro';
 ---
 
-<BaseLayout title={site.title} description={site.description}>
-  <Header />
-  <main id="main" tabindex="-1">
-    <Hero />
-    <Directions />
-    <Learning />
-    <Schedule />
-    <Team />
-    <Reviews />
-    <Community />
-    <Faq />
-    <ContactForm />
-  </main>
-  <Footer />
-</BaseLayout>
+<Home locale="en" />

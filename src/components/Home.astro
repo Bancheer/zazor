@@ -1,0 +1,36 @@
+---
+import Footer from './Footer.astro';
+import Hero from './Hero.astro';
+import Honesty from './Honesty.astro';
+import Lessons from './Lessons.astro';
+import Method from './Method.astro';
+import Minute from './Minute.astro';
+import Name from './Name.astro';
+import Page from '../layouts/Page.astro';
+import { dictionaries, homePath } from '../content';
+import type { Locale } from '../content/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { meta } = dictionaries[locale];
+---
+
+<Page
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  alternates={{ en: homePath('en'), ru: homePath('ru') }}
+>
+  <main id="main" tabindex="-1">
+    <Hero locale={locale} />
+    <Name locale={locale} />
+    <Lessons locale={locale} />
+    <Minute locale={locale} />
+    <Method locale={locale} />
+    <Honesty locale={locale} />
+  </main>
+  <Footer locale={locale} />
+</Page>
