@@ -4,7 +4,7 @@ The owner's own website: six short, free lessons about the second between an eve
 
 Status: first version built and tested, awaiting owner review. Not committed, pushed or deployed by the assistant.
 
-The repository previously held a client project (MIR KIYANA). Nothing from it may be reused here: no name, logo, copy, photos, video, people or testimonials.
+All copy, graphics and lessons are original. Do not add third-party brands, logos, photos, video, people or testimonials.
 
 ## Working rules
 
