@@ -1,0 +1,338 @@
+---
+import { getImage } from 'astro:assets';
+import poster from '../assets/images/hero-poster.jpg';
+import { events } from '../data/events';
+import { site } from '../data/site';
+import { formatDay } from '../scripts/format-day';
+import { getEventStatus, getToday } from '../scripts/event-status';
+
+const [desktopPoster, mobilePoster] = await Promise.all([
+  getImage({ src: poster, width: 1920, format: 'webp', quality: 74 }),
+  getImage({ src: poster, width: 960, format: 'webp', quality: 74 }),
+]);
+
+const today = getToday(site.timeZone);
+const starts = events
+  .filter(({ startDate, endDate }) => getEventStatus(startDate, endDate, today) === 'upcoming')
+  .sort((a, b) => a.startDate.localeCompare(b.startDate));
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero__frame">
+    <div class="hero__media" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 767px)" srcset={mobilePoster.src} />
+        <img src={desktopPoster.src} alt="" width="1920" height="1080" fetchpriority="high" />
+      </picture>
+      <video
+        class="hero__video"
+        muted
+        loop
+        playsinline
+        preload="none"
+        tabindex="-1"
+        data-hero-video
+        data-desktop="/video/hero-desktop.mp4"
+        data-mobile="/video/hero-mobile.mp4"></video>
+    </div>
+
+    <div class="hero__content">
+      <h1 id="hero-title">Понимать себя можно научиться</h1>
+      <p class="hero__text">
+        MIR KIYANA — международный институт развития. Здесь учатся видеть причины происходящего и
+        управлять своей жизнью: лично с наставником, в живых группах и на практиках.
+      </p>
+      <div class="hero__actions">
+        <a class="button" href="#directions">Выбрать направление</a>
+        <a class="button hero__secondary" href="#schedule">Расписание</a>
+      </div>
+    </div>
+
+    <button class="hero__toggle" type="button" aria-label="Остановить видео" data-hero-toggle hidden>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path data-icon="pause" d="M5 3h3.5v14H5zM11.500 3H15v14h-3.500z"></path>
+        <path data-icon="play" d="M5 2.500 17 10 5 17.500z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="hero__starts" data-next-start data-time-zone={site.timeZone}>
+    {
+      starts.map((event, index) => (
+        <a class="start" href="#schedule" data-start={event.startDate} hidden={index > 0}>
+          <span>Ближайший старт</span>
+          <time class="start__date" datetime={event.startDate}>
+            {formatDay(event.startDate)}
+          </time>
+          <span class="start__name">{event.name}</span>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { getToday } from '../scripts/event-status';
+
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (video && toggle) {
+    let pausedByUser = reducedMotion.matches;
+
+    const updateToggle = () => {
+      toggle.classList.toggle('is-paused', video.paused);
+      toggle.setAttribute('aria-label', video.paused ? 'Включить видео' : 'Остановить видео');
+    };
+    const play = () => {
+      if (!video.src) {
+        const isMobile = window.matchMedia('(max-width: 767px)').matches;
+        video.src = (isMobile ? video.dataset.mobile : video.dataset.desktop) ?? '';
+      }
+      video.play().catch(updateToggle);
+    };
+
+    toggle.hidden = false;
+    updateToggle();
+    video.addEventListener('playing', () => {
+      video.classList.add('is-visible');
+      updateToggle();
+    });
+    video.addEventListener('pause', updateToggle);
+    toggle.addEventListener('click', () => {
+      pausedByUser = !video.paused;
+      if (pausedByUser) video.pause();
+      else play();
+    });
+    reducedMotion.addEventListener('change', ({ matches }) => {
+      pausedByUser = matches;
+      if (matches) video.pause();
+    });
+
+    new IntersectionObserver(([entry]) => {
+      if (pausedByUser) return;
+      if (entry.isIntersecting) play();
+      else video.pause();
+    }).observe(video);
+  }
+
+  const nextStart = document.querySelector<HTMLElement>('[data-next-start]');
+
+  if (nextStart) {
+    const today = getToday(nextStart.dataset.timeZone ?? 'UTC');
+    const starts = [...nextStart.querySelectorAll<HTMLElement>('[data-start]')];
+    const next = starts.find(({ dataset }) => (dataset.start ?? '') > today);
+    starts.forEach((start) => {
+      start.hidden = start !== next;
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    padding-inline: var(--frame-inset);
+  }
+
+  .hero__frame {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: calc(100svh - var(--header-height) - var(--frame-inset));
+    min-height: 600px;
+    max-height: 1000px;
+    border-radius: var(--radius-large);
+    background: var(--color-dark);
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  .hero__frame :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  .hero__media,
+  .hero__media img,
+  .hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__video {
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+
+  .hero__video.is-visible {
+    opacity: 1;
+  }
+
+  .hero__media::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(24 26 32 / 0.6) 0%, rgb(24 26 32 / 0.4) 40%, rgb(24 26 32 / 0) 68%),
+      linear-gradient(0deg, rgb(24 26 32 / 0.72) 0%, rgb(24 26 32 / 0.3) 42%, rgb(24 26 32 / 0) 70%);
+    content: '';
+  }
+
+  .hero__content {
+    position: relative;
+    width: 100%;
+    padding: clamp(1.25rem, 3.2vw, 3.25rem);
+  }
+
+  h1 {
+    max-width: 8.5em;
+    font-size: var(--text-display);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .hero__text {
+    max-width: 34em;
+    margin-top: 1.75rem;
+    font-size: var(--text-lead);
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .hero__secondary {
+    border-color: rgb(255 255 255 / 0.75);
+    background: rgb(24 26 32 / 0.35);
+  }
+
+  .hero__secondary:hover {
+    border-color: #ffffff;
+    background: rgb(24 26 32 / 0.7);
+  }
+
+  .hero__toggle {
+    position: absolute;
+    top: clamp(1rem, 2vw, 1.75rem);
+    right: clamp(1rem, 2vw, 1.75rem);
+    display: grid;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(24 26 32 / 0.65);
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .hero__toggle:hover {
+    background: rgb(24 26 32 / 0.9);
+  }
+
+  .hero__toggle.is-paused [data-icon='pause'],
+  .hero__toggle:not(.is-paused) [data-icon='play'] {
+    display: none;
+  }
+
+  .start {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.5rem;
+    border-radius: calc(var(--radius-large) - 10px);
+    background: var(--color-background);
+    text-decoration: none;
+  }
+
+  .start__date {
+    color: var(--color-accent);
+    font-size: 2.25rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  .start__name {
+    font-weight: 400;
+  }
+
+  .start:hover .start__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__starts {
+      position: absolute;
+      right: calc(var(--frame-inset) + 10px);
+      bottom: 10px;
+      width: 290px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .hero__starts {
+      padding-block: var(--frame-inset);
+    }
+
+    .start {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      column-gap: 1.5rem;
+      border-radius: var(--radius-large);
+      background: var(--color-surface);
+    }
+
+    .start__date {
+      grid-row: 1 / 3;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero__frame {
+      height: auto;
+      min-height: 0;
+      max-height: none;
+    }
+
+    .hero__media img,
+    .hero__video {
+      height: 340px;
+      object-position: 72% 50%;
+    }
+
+    .hero__media::after {
+      height: 341px;
+      background: linear-gradient(0deg, var(--color-dark) 0%, rgb(24 26 32 / 0.55) 24%, rgb(24 26 32 / 0) 55%);
+    }
+
+    .hero__content {
+      padding-top: 18.5rem;
+    }
+
+    .hero__actions .button {
+      flex: 1 1 auto;
+    }
+
+    .hero__secondary {
+      display: none;
+    }
+
+    .start {
+      padding: 1.125rem 1.25rem;
+    }
+
+    .start__date {
+      font-size: 1.625rem;
+    }
+  }
+</style>

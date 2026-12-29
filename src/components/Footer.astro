@@ -1,0 +1,99 @@
+---
+import Logo from './Logo.astro';
+import { disclaimer, legalLinks, navigation, site } from '../data/site';
+---
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__disclaimer">{disclaimer}</p>
+
+    <div class="footer__main">
+      <div>
+        <a class="footer__link" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="footer__link" href="#question">Связаться с поддержкой</a>
+      </div>
+      <nav class="footer__nav" aria-label="Навигация в подвале">
+        {
+          navigation.map(({ label, href }) => (
+            <a class="footer__link" href={href}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+      <nav aria-label="Документы">
+        {
+          legalLinks.map(({ label, href }) => (
+            <a class="footer__link" href={href}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <a class="footer__logo" href="#top" aria-label="mirkiyana — к началу страницы"><Logo /></a>
+
+    <p class="footer__copyright muted">
+      © 2026 MIR KIYANA s. r. o. <span lang="sk">Všetky práva vyhradené.</span> / Все права защищены.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: clamp(2.5rem, 5vw, 4rem) 2rem;
+  }
+
+  .footer__disclaimer {
+    max-width: 90ch;
+    padding-bottom: 2.5rem;
+  }
+
+  .footer__main {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1.4fr;
+    gap: 2rem;
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .footer__nav {
+    columns: 2;
+  }
+
+  .footer__logo {
+    display: block;
+    margin-block: clamp(1rem, 3vw, 2.5rem) 2rem;
+  }
+
+  .footer__logo :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .footer__link {
+    display: block;
+    width: fit-content;
+    padding-block: 0.5rem;
+    font-size: var(--text-small);
+    text-decoration: none;
+    break-inside: avoid;
+  }
+
+  .footer__link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .footer__copyright {
+    font-size: var(--text-small);
+  }
+
+  @media (max-width: 899px) {
+    .footer__main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

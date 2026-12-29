@@ -1,0 +1,171 @@
+---
+import Logo from './Logo.astro';
+import { navigation } from '../data/site';
+---
+
+<header class="header" data-header>
+  <div class="container header__inner">
+    <a class="header__logo" href="#top" aria-label="mirkiyana — к началу страницы"><Logo /></a>
+
+    <button
+      class="header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-menu-toggle
+    >
+      Меню
+    </button>
+
+    <nav class="header__nav" id="site-menu" aria-label="Основная навигация" data-menu>
+      <ul class="header__list">
+        {
+          navigation.map(({ label, href }) => (
+            <li>
+              <a class="header__link" href={href}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="button header__cta" href="#community">Присоединиться</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const header = document.querySelector<HTMLElement>('[data-header]');
+
+  if (toggle && menu && header) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Закрыть' : 'Меню';
+      menu.classList.toggle('is-open', open);
+    };
+
+    header.classList.add('is-enhanced');
+    toggle.addEventListener('click', () =>
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true'),
+    );
+    menu.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (!header.contains(event.target as Node)) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    background: var(--color-background);
+  }
+
+  .header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-height);
+  }
+
+  .header__logo {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .header__logo :global(svg) {
+    width: 138px;
+    height: auto;
+  }
+
+  .header__nav,
+  .header__list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .header__nav {
+    gap: 1.25rem;
+  }
+
+  .header__link {
+    display: block;
+    padding: 0.75rem;
+    font-size: var(--text-small);
+    text-decoration: none;
+  }
+
+  .header__link:hover {
+    color: var(--color-accent);
+  }
+
+  .header__cta {
+    min-height: 44px;
+    padding: 0.5rem 1.375rem;
+    font-size: var(--text-small);
+  }
+
+  .header__toggle {
+    display: none;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+
+  @media (max-width: 1023px) {
+    .is-enhanced .header__toggle {
+      display: block;
+    }
+
+    .header__nav {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      padding-block: 0.5rem 1.5rem;
+    }
+
+    .is-enhanced .header__nav:not(.is-open) {
+      display: none;
+    }
+
+    .is-enhanced .header__nav {
+      max-height: calc(100dvh - var(--header-height));
+      overflow-y: auto;
+    }
+
+    .header:not(.is-enhanced) {
+      position: static;
+    }
+
+    .header__list {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .header__link {
+      padding: 0.875rem 0;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 1.125rem;
+    }
+  }
+</style>

@@ -1,0 +1,239 @@
+---
+import { links, site } from '../data/site';
+import { topics } from '../data/topics';
+---
+
+<section class="section section--surface" id="question" aria-labelledby="question-title">
+  <div class="container question">
+    <div>
+      <h2 id="question-title">Задайте свой вопрос</h2>
+      <p class="lead">
+        Не знаете, с чего начать, или хотите уточнить детали? Напишите нам, и служба поддержки ответит
+      </p>
+      <a class="question__email text-link" href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+
+    <form
+      action={`mailto:${site.email}`}
+      method="post"
+      enctype="text/plain"
+      data-email={site.email}
+      data-contact-form
+    >
+      <div class="field">
+        <label for="field-name">Как к вам обращаться</label>
+        <input
+          id="field-name"
+          name="name"
+          type="text"
+          autocomplete="name"
+          placeholder="Ваше имя"
+          required
+          aria-describedby="field-name-error"
+        />
+        <p class="field__error" id="field-name-error" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <label for="field-contact">Телефон или мессенджер</label>
+        <input
+          id="field-contact"
+          name="contact"
+          type="text"
+          placeholder="+421 … / Telegram"
+          required
+          aria-describedby="field-contact-error"
+        />
+        <p class="field__error" id="field-contact-error" aria-live="polite"></p>
+      </div>
+
+      <div class="field field--wide">
+        <label for="field-topic">Тема</label>
+        <select id="field-topic" name="topic">
+          {topics.map(({ id, label }) => <option value={id}>{label}</option>)}
+        </select>
+      </div>
+
+      <div class="field field--wide">
+        <label for="field-message">Ваше сообщение</label>
+        <textarea
+          id="field-message"
+          name="message"
+          rows="4"
+          placeholder="Напишите ваше сообщение"
+          required
+          aria-describedby="field-message-error"></textarea>
+        <p class="field__error" id="field-message-error" aria-live="polite"></p>
+      </div>
+
+      <div class="field field--wide">
+        <label class="checkbox" for="field-age">
+          <input
+            id="field-age"
+            name="age"
+            type="checkbox"
+            required
+            aria-describedby="field-age-error"
+          />
+          Подтверждаю, что мне исполнилось 18 лет
+        </label>
+        <p class="field__error" id="field-age-error" aria-live="polite"></p>
+      </div>
+
+      <p class="privacy field--wide muted">
+        Информация об обработке ваших персональных данных — в документе{' '}
+        <a href={links.privacy}>Политика защиты персональных данных</a>
+      </p>
+
+      <div class="actions field--wide">
+        <button class="button" type="submit">Открыть письмо</button>
+        <button class="button button--secondary" type="button" data-copy-email>
+          Скопировать адрес
+        </button>
+      </div>
+      <p class="muted field--wide hint">
+        Откроется ваша почтовая программа с готовым текстом, останется нажать «Отправить»
+      </p>
+      <p class="status field--wide" role="status" data-status></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { initContactForm } from '../scripts/contact-form';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) initContactForm(form);
+</script>
+
+<style>
+  .question {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 2.5rem clamp(2rem, 6vw, 5.5rem);
+    align-items: start;
+  }
+
+  .lead {
+    margin-top: 1.25rem;
+  }
+
+  .question__email {
+    display: inline-block;
+    margin-top: 1rem;
+    padding-block: 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: var(--radius-large);
+    background: var(--color-background);
+  }
+
+  .field {
+    min-width: 0;
+  }
+
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-small);
+    font-weight: 400;
+  }
+
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.8125rem 1rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-small);
+    background: var(--color-background);
+  }
+
+  textarea {
+    display: block;
+    resize: vertical;
+  }
+
+  ::placeholder {
+    color: #6b6865;
+    opacity: 1;
+  }
+
+  [aria-invalid='true'] {
+    border-color: var(--color-error) !important;
+  }
+
+  .field__error {
+    color: var(--color-error);
+    font-size: var(--text-small);
+    font-weight: 400;
+  }
+
+  .field__error:not(:empty) {
+    margin-top: 0.375rem;
+  }
+
+  .checkbox {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .checkbox input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--color-accent);
+  }
+
+  .privacy,
+  .hint {
+    font-size: var(--text-small);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .status {
+    font-weight: 400;
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .question {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 599px) {
+    form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .actions .button {
+      width: 100%;
+    }
+  }
+</style>

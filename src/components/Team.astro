@@ -1,0 +1,185 @@
+---
+import { Image } from 'astro:assets';
+import teamPhoto from '../assets/images/team.png';
+import { principles } from '../data/approach';
+import { instituteFacts, mentors } from '../data/team';
+---
+
+<section class="team" aria-labelledby="approach-title">
+  <div class="container">
+    <h2 class="team__title" id="approach-title">
+      <span>Мы не&nbsp;решаем за&nbsp;вас.</span> <span>Мы учим решать</span>
+    </h2>
+
+    <ul class="columns principles">
+      {
+        principles.map(({ title, text }) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="container" id="team">
+    <h2 class="visually-hidden">Команда</h2>
+    <Image
+      class="team__photo"
+      src={teamPhoto}
+      alt="Александр Крылов, Наталья Крылова и Валентина Яньевич"
+      widths={[640, 960, 1330]}
+      sizes="(max-width: 1023px) 92vw, 1100px"
+      quality={84}
+    />
+
+    <ul class="columns mentors">
+      {
+        mentors.map((mentor) => (
+          <li>
+            <Image
+              class="mentors__photo"
+              src={mentor.photo}
+              alt=""
+              width={96}
+              height={96}
+              densities={[1, 2]}
+            />
+            <div>
+              <h3>{mentor.name}</h3>
+              <p class="mentors__role">{mentor.role}</p>
+            </div>
+            <blockquote>«{mentor.quote}»</blockquote>
+            <p class="mentors__bio">{mentor.bio}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="facts">
+      {instituteFacts.map(({ value, label }) => <span>{`${value} ${label}`}</span>)}
+    </p>
+  </div>
+</section>
+
+<style>
+  .team {
+    margin-inline: var(--frame-inset);
+    padding-block: var(--section-space) clamp(2.5rem, 5vw, 4.5rem);
+    border-radius: var(--radius-large);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .team__title span {
+    display: block;
+  }
+
+  .team__title {
+    font-size: clamp(2.375rem, 1.2rem + 4.8vw, 6rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .principles {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .principles p {
+    max-width: 36ch;
+    margin-top: 0.75rem;
+  }
+
+  h3 {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .team__photo {
+    width: min(100%, 1100px);
+    margin: clamp(2rem, 5vw, 4.5rem) auto 0;
+  }
+
+  .mentors {
+    padding-top: 2.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.55);
+  }
+
+  .mentors__photo {
+    display: none;
+  }
+
+  .mentors__role {
+    margin-top: 0.25rem;
+  }
+
+  blockquote {
+    margin-block: 1.25rem;
+    font-size: var(--text-lead);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.5rem;
+    margin-top: 3rem;
+    font-weight: 400;
+  }
+
+  @media (min-width: 900px) {
+    .mentors li {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .principles p {
+      max-width: 52ch;
+    }
+
+    .mentors li {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      column-gap: 1.25rem;
+      align-items: center;
+    }
+
+    .mentors__photo {
+      display: block;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    blockquote,
+    .mentors__bio {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

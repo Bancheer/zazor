@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import communityPhoto from '../assets/images/community.jpg';
+import { communities } from '../data/communities';
+import { links } from '../data/site';
+---
+
+<section class="community" id="community" aria-labelledby="community-title">
+  <div class="community__frame">
+    <h2 id="community-title">Вы не одни на этом пути</h2>
+    <Image
+      class="community__photo"
+      src={communityPhoto}
+      alt="Участники встречи сидят кругом на лугу"
+      widths={[640, 1000, 1362]}
+      sizes="100vw"
+      quality={80}
+    />
+  </div>
+
+  <div class="container community__content">
+    <div>
+      <p class="community__text">
+        MIR KIYANA — это люди из разных стран, которые учатся и практикуют вместе. Многие участники
+        говорят, что группа стала для них второй семьёй.
+      </p>
+      <a
+        class="button"
+        href={links.community ?? '#question'}
+        data-topic={links.community ? undefined : 'community'}
+        data-message={links.community ? undefined : 'Хочу присоединиться к сообществу MIR KIYANA. Подскажите, как это сделать?'}
+      >
+        Присоединиться к сообществу
+      </a>
+    </div>
+    <ul>
+      {
+        communities.map(({ name, text }) => (
+          <li>
+            <span class="community__name">{name}</span>
+            <span class="muted">{text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .community__frame {
+    position: relative;
+    margin-inline: var(--frame-inset);
+    border-radius: var(--radius-large);
+    overflow: hidden;
+  }
+
+  h2 {
+    position: absolute;
+    top: clamp(1.75rem, 3.2vw, 3.25rem);
+    left: clamp(1.25rem, 3.2vw, 3.25rem);
+    font-size: clamp(2.125rem, 0.8rem + 4.6vw, 5.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .community__photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 50% 15%;
+  }
+
+  .community__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem clamp(2rem, 6vw, 6rem);
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .community__text {
+    max-width: 24em;
+    margin-bottom: 2rem;
+    font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.125rem 1.5rem;
+    padding-block: 1.125rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .community__name {
+    font-weight: 400;
+  }
+
+  @media (max-width: 899px) {
+    .community__content {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 599px) {
+    h2 {
+      position: static;
+      padding: 0 calc(var(--gutter) - var(--frame-inset)) 1.5rem;
+    }
+
+    .community__frame {
+      border-radius: 0;
+      overflow: visible;
+    }
+
+    .community__photo {
+      border-radius: var(--radius-large);
+      aspect-ratio: 1;
+      object-position: 45% 40%;
+    }
+
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .button {
+      width: 100%;
+    }
+  }
+</style>
